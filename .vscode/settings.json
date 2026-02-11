@@ -28,7 +28,11 @@
     "[json]": {
         "editor.formatOnSave": false
     },
-    "clangd.arguments": [
-        "--header-insertion=never"
-    ]
+    "clangd.arguments": ["--header-insertion=never"],
+    // Format file on type
+    "editor.formatOnType": false,
+    // Format file on paste
+    "editor.formatOnPaste": false,
+    // Format file on save
+    "editor.formatOnSave": false
 }

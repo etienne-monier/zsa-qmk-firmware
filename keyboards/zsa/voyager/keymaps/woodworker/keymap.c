@@ -5,6 +5,15 @@
 #include "version.h"
 
 
+enum layer_names {
+    _BASE,
+    _NUM,
+    _NAV,
+    _NAV_VM,
+    _EDIT,
+    _SYS,
+};
+
 // ==================================================
 // 1.a Simple keycodes
 // ==================================================
@@ -324,9 +333,22 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case E_CDOWN: return tap_ctrl_key_sequence(EG_1, EG_3, pressed);
     case E_CUP:   return tap_ctrl_key_sequence(EG_1, EG_4, pressed);
 
+    case EG_MINS:
+      /* If CAPS_WORD is on, the underscore should be printed on pressing MINUS*/
+      if (is_caps_word_on()){
+        if (record->event.pressed){
+          register_code16(ALGR(EG_V));
+        }
+        else{
+          unregister_code16(ALGR(EG_V));
+        }
+        return false;
+      }
+      else {return true;}
+
     default:
       return true;
-  }
+    }
 }
 
 // ==================================================
@@ -334,11 +356,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 // ==================================================
 
 const uint16_t PROGMEM combo0[] = {
-  MT(MOD_RSFT, KC_QUOTE),
-  MT(MOD_LSFT, KC_BSPC),
+  LT(_NAV, KC_BSPC),
+  ALGR_T(KC_SPACE),
   COMBO_END
 };
 
+// A combo which send ESCAPE on C + O press.
+//
 const uint16_t PROGMEM combo1[] = {
   EG_C,
   EG_O,
@@ -346,7 +370,7 @@ const uint16_t PROGMEM combo1[] = {
 };
 
 combo_t key_combos[] = {
-    COMBO(combo0, KC_CAPS),
+    COMBO(combo0, MO(_NUM)),
     COMBO(combo1, KC_ESC),
 };
 
@@ -462,8 +486,8 @@ extern rgb_config_t rgb_matrix_config;
  */
 const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
         [0] = {
-      C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,
-      C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,
+      C_BLUE,    C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,
+      C_ORANG,   C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,
       C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,
       C_ROSE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,
                                           C_BLUE,  C_BLUE,
@@ -474,18 +498,18 @@ const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
       C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_BLUE,  C_ROSE,
       C_BLUE,  C_BLUE
     },
-    [1] = {
-      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
-      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
-      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
-      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
-                                          C_SPRIN, C_SPRIN,
+        [1] = {
+      C_NONE, C_NONE, C_NONE, C_NONE, C_NONE, C_NONE,
+     C_NONE,C_SPRIN,C_SPRIN,C_SPRIN, C_SPRIN, C_SPRIN,
+     C_NONE,C_SPRIN,C_SPRIN,C_SPRIN, C_SPRIN, C_SPRIN,
+     C_NONE,C_NONE,C_NONE,C_NONE, C_NONE, C_NONE,
+                                      C_NONE, C_NONE,
 
-      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_AZURE,
-      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_AZURE,
-      C_SPRIN, C_ROSE,  C_ROSE,  C_ROSE,  C_ROSE,  C_AZURE,
-      C_SPRIN, C_ORANG, C_YELLO, C_YELLO, C_ORANG, C_AZURE,
-      C_SPRIN, C_SPRIN
+      C_NONE, C_NONE, C_NONE, C_NONE, C_NONE, C_NONE,
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_NONE,
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_NONE,
+      C_NONE, C_NONE, C_NONE, C_NONE, C_NONE, C_NONE,
+      C_NONE, C_NONE
     },
     [2] = {
       C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
@@ -501,6 +525,19 @@ const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
       C_SPRIN, C_SPRIN
     },
     [3] = {
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN,
+                                          C_SPRIN, C_SPRIN,
+
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_AZURE,
+      C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_SPRIN, C_AZURE,
+      C_SPRIN, C_ROSE,  C_ROSE,  C_ROSE,  C_ROSE,  C_AZURE,
+      C_SPRIN, C_ORANG, C_YELLO, C_YELLO, C_ORANG, C_AZURE,
+      C_SPRIN, C_SPRIN
+    },
+    [4] = {
       C_NONE, C_NONE, C_NONE, C_NONE, C_NONE, C_NONE,
       C_NONE, C_NONE, C_NONE, C_NONE, C_AZURE, C_NONE,
       C_NONE, C_NONE, C_NONE, C_NONE, C_AZURE, C_NONE,
@@ -513,7 +550,7 @@ const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
       C_RED,  C_NONE, C_NONE, C_NONE, C_NONE, C_NONE,
       C_NONE, C_NONE
     },
-    [4] = {
+    [5] = {
       C_VIOLE, C_ROSE,  C_ROSE,  C_ROSE,  C_ROSE,  C_ROSE,
       C_VIOLE, C_VIOLE, C_VIOLE, C_VIOLE, C_VIOLE, C_VIOLE,
       C_VIOLE, C_VIOLE, C_VIOLE, C_VIOLE, C_VIOLE, C_VIOLE,
@@ -578,20 +615,18 @@ bool rgb_matrix_indicators_user(void) {
 }
 
 
-
+void caps_word_set_user(bool active) {
+    if (active) {
+        // Do something when Caps Word activates.
+    } else {
+        // Do something when Caps Word deactivates.
+    }
+}
 
 // ==================================================
 // 1.a Simple keycodes
 // ==================================================
 
-
-enum layer_names {
-    _BASE,
-    _NAV,
-    _NAV_VM,
-    _EDIT,
-    _SYS,
-};
 
 #define TD_KEY  TD(DANCE_0)
 #define VM      TG(_NAV_VM)
@@ -599,11 +634,19 @@ enum layer_names {
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
   [_BASE] = LAYOUT_voyager(
-    KC_ESC,  EG_1,    EG_2,    EG_3,    EG_4,    EG_5,       EG_6,    EG_7,    EG_8,    EG_9,    EG_0,    KC_DEL,
-    QK_LOCK, EG_Q,    EG_C,    EG_O,    EG_P,    EG_W,       EG_J,    EG_M,    EG_D,    EG_1DK,  EG_Y,    ALGR(EG_L),
+    QK_LLCK, EG_1,    EG_2,    EG_3,    EG_4,    EG_5,       EG_6,    EG_7,    EG_8,    EG_9,    EG_0,    KC_DEL,
+    CW_TOGG, EG_Q,    EG_C,    EG_O,    EG_P,    EG_W,       EG_J,    EG_M,    EG_D,    EG_1DK,  EG_Y,    ALGR(EG_L),
     MOD_LSFT,HM_A,    HM_S,    HM_E,    HM_N,    EG_F,       EG_L,    HM_R,    HM_T,    HM_I,    HM_U,    EG_QUOT,
     TG(VM),  EG_Z,    EG_X,    EG_MINS, EG_V,    EG_B,       EG_DOT,  EG_H,    EG_G,    EG_COMM, EG_K,    TG(_SYS),
                    LT(_NAV, KC_BSPC),  LT(_EDIT, KC_TAB),    SFT_T(KC_ENTER), ALGR_T(KC_SPACE)
+  ),
+
+  [_NUM] = LAYOUT_voyager(
+    _______, _______, _______, _______, _______, _______,    _______, _______, _______, _______, _______, _______,
+    _______, S(EG_1), S(EG_2), S(EG_3), S(EG_4), S(EG_5),    S(EG_6), S(EG_7), S(EG_8), S(EG_9), S(EG_0), _______,
+    _______, EG_1,    EG_2,    EG_3,    EG_4,    EG_5,       EG_6,    EG_7,    EG_8,    EG_9,    EG_0,    _______,
+    _______, _______, _______, _______, _______, _______,    _______, _______, _______, _______, _______, _______,
+                                        _______, _______,    _______, _______
   ),
 
   [_NAV] = LAYOUT_voyager(

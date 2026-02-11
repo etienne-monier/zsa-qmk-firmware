@@ -7,3 +7,5 @@
 //
 #define TAPPING_TERM 300
 
+// Turn off LAYER LOCK after 60 seconds.
+#define LAYER_LOCK_IDLE_TIMEOUT 60000
